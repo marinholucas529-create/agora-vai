@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtGen Studio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        :root {
+            --bg-0: #09090b;
+            --bg-1: #111113;
+            --bg-2: #1a1a1f;
+            --bg-3: #242429;
+            --bg-4: #2e2e35;
+            --tx-1: #ececf1;
+            --tx-2: #a1a1aa;
+            --tx-3: #71717a;
+            --accent: #7c5cfc;
+            --accent-h: #9b82fc;
+            --accent-g: linear-gradient(135deg, #7c5cfc, #c084fc);
+            --border: #27272a;
+            --green: #22c55e;
+            --red: #ef4444;
+            --orange: #f59e0b;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-0);
+            color: var(--tx-1);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ─── HEADER ─── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--bg-1);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .header-left { display:flex; align-items:center; gap:10px; }
+
+        .logo {
+            width: 34px; height: 34px;
+            background: var(--accent-g);
+            border-radius: 10px;
+            display: flex; align-items:center; justify-content:center;
+            font-size: 17px;
+            box-shadow: 0 0 20px rgba(124,92,252,.25);
+        }
+
+        .app-title { font-weight: 600; font-size: 15px; letter-spacing: -.3px; }
+
+        .status {
+            display:flex; align-items:center; gap:5px;
+            font-size: 11px; color: var(--tx-3);
+        }
+
+        .status-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--green);
+            transition: background .3s;
+        }
+        .status-dot.off { background: var(--red); }
+
+        .header-right { display:flex; gap:6px; }
+
+        .btn-h {
+            height: 34px; padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-2);
+            color: var(--tx-2);
+            font: 500 12.5px/1 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all .15s;
+            display: flex; align-items:center; gap:6px;
+        }
+        .btn-h:hover { background: var(--bg-3); color: var(--tx-1); }
+        .btn-h.icon { width:34px; padding:0; justify-content:center; font-size:15px; }
+
+        /* ─── CHAT ─── */
+        .chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 16px;
+            scroll-behavior: smooth;
+        }
+        .chat::-webkit-scrollbar { width: 5px; }
+        .chat::-webkit-scrollbar-track { background: transparent; }
+        .chat::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 3px; }
+
+        .msg-wrap {
+            max-width: 780px;
+            margin: 0 auto 24px;
+            display: flex;
+            gap: 12px;
+            animation: fadeUp .3s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(8px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        .msg-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex; align-items:center; justify-content:center;
+            font-size: 13px; font-weight: 700;
+        }
+        .msg-avatar.user { background: var(--accent); color:#fff; }
+        .msg-avatar.ai { background: var(--accent-g); color:#fff; }
+
+        .msg-body { flex:1; min-width:0; }
+
+        .msg-name {
+            font-size: 12px; font-weight: 600;
+            margin-bottom: 4px; color: var(--tx-2);
+        }
+
+        .msg-text {
+            font-size: 14px; line-height: 1.7;
+            color: var(--tx-1);
+            word-wrap: break-word;
+        }
+        .msg-text p { margin-bottom: 8px; }
+        .msg-text p:last-child { margin-bottom: 0; }
+        .msg-text strong { color: #fff; }
+        .msg-text em { color: var(--accent-h); }
+        .msg-text code {
+            background: var(--bg-3);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 12.5px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+        .msg-text pre {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            position: relative;
+        }
+        .msg-text pre code {
+            background: none;
+            padding: 0;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        .msg-text ul, .msg-text ol {
+            padding-left: 20px;
+            margin: 6px 0;
+        }
+        .msg-text li { margin-bottom: 4px; }
+
+        /* ─── ART CONTAINER ─── */
+        .art-box {
+            margin-top: 14px;
+            background: var(--bg-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .art-box-header {
+            padding: 10px 14px;
+            display: flex; align-items:center; justify-content:space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        .art-label {
+            font-size: 11px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: .8px;
+            color: var(--accent-h);
+            display: flex; align-items:center; gap:6px;
+        }
+        .art-actions { display:flex; gap:4px; }
+        .art-btn {
+            padding: 4px 10px; border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-2); color: var(--tx-3);
+            font: 500 11px 'Inter', sans-serif;
+            cursor: pointer; transition: all .15s;
+        }
+        .art-btn:hover { background: var(--bg-3); color: var(--tx-1); }
+
+        .art-image {
+            width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            display: block;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+        .art-image:hover { opacity: .92; }
+
+        .art-loading {
+            padding: 40px;
+            text-align: center;
+            color: var(--tx-3);
+            font-size: 13px;
+        }
+        .art-loading .spinner {
+            width: 28px; height: 28px;
+            border: 3px solid var(--bg-3);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── THINKING ─── */
+        .thinking-box {
+            margin: 8px 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .thinking-toggle {
+            padding: 8px 12px;
+            background: var(--bg-2);
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--tx-3);
+            display: flex; align-items:center; gap:6px;
+            user-select: none;
+        }
+        .thinking-toggle:hover { background: var(--bg-3); }
+        .thinking-toggle .arrow { transition: transform .2s; }
+        .thinking-toggle.open .arrow { transform: rotate(90deg); }
+        .thinking-content {
+            display: none;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--tx-3);
+            line-height: 1.6;
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--bg-1);
+        }
+        .thinking-content.show { display: block; }
+
+        /* ─── TYPING ─── */
+        .typing { display:flex; gap:5px; padding:6px 0; }
+        .typing span {
+            width: 6px; height: 6px;
+            background: var(--tx-3);
+            border-radius: 50%;
+            animation: blink 1.2s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: .2s; }
+        .typing span:nth-child(3) { animation-delay: .4s; }
+        @keyframes blink {
+            0%,100% { opacity:.25; transform:scale(.85); }
+            50% { opacity:1; transform:scale(1); }
+        }
+
+        /* ─── WELCOME ─── */
+        .welcome {
+            text-align: center;
+            padding: 50px 20px;
+            max-width: 580px;
+            margin: 0 auto;
+        }
+        .welcome-icon {
+            width: 60px; height: 60px;
+            background: var(--accent-g);
+            border-radius: 16px;
+            margin: 0 auto 18px;
+            display:flex; align-items:center; justify-content:center;
+            font-size: 26px;
+            box-shadow: 0 0 40px rgba(124,92,252,.2);
+        }
+        .welcome h2 { font-size: 20px; margin-bottom: 6px; letter-spacing:-.3px; }
+        .welcome p { color: var(--tx-3); font-size: 13.5px; margin-bottom: 24px; line-height:1.6; }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .sug-card {
+            padding: 12px;
+            background: var(--bg-1);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all .2s;
+            text-align: left;
+        }
+        .sug-card:hover {
+            border-color: var(--accent);
+            background: var(--bg-2);
+            transform: translateY(-1px);
+        }
+        .sug-emoji { font-size: 18px; margin-bottom: 6px; }
+        .sug-text { font-size: 12.5px; color: var(--tx-2); line-height:1.4; }
+
+        /* ─── INPUT ─── */
+        .input-area {
+            padding: 10px 16px 14px;
+            background: var(--bg-1);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .input-row {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .input-box {
+            flex: 1;
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 11px 15px;
+            color: var(--tx-1);
+            font: 400 13.5px/1.5 'Inter', sans-serif;
+            resize: none;
+            min-height: 42px;
+            max-height: 140px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .input-box:focus { border-color: var(--accent); }
+        .input-box::placeholder { color: var(--tx-3); }
+
+        .btn-send {
+            width: 42px; height: 42px;
+            border-radius: var(--radius);
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            display:flex; align-items:center; justify-content:center;
+            flex-shrink: 0;
+            transition: all .15s;
+        }
+        .btn-send:hover { background: var(--accent-h); transform:scale(1.04); }
+        .btn-send:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+        .btn-send svg { width:17px; height:17px; }
+
+        /* ─── SETTINGS ─── */
+        .overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.55);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 56px 16px 16px;
+        }
+        .overlay.on { display: flex; }
+
+        .panel {
+            background: var(--bg-1);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 310px;
+            max-height: calc(100vh - 72px);
+            overflow-y: auto;
+            padding: 20px;
+            animation: slideIn .2s ease;
+        }
+        @keyframes slideIn {
+            from { opacity:0; transform:translateX(12px); }
+            to { opacity:1; transform:translateX(0); }
+        }
+        .panel::-webkit-scrollbar { width: 4px; }
+        .panel::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius:2px; }
+
+        .panel-head {
+            display: flex; justify-content:space-between; align-items:center;
+            margin-bottom: 18px;
+        }
+        .panel-head h3 { font-size: 15px; font-weight: 600; }
+        .panel-close {
+            width:26px; height:26px; border-radius:6px;
+            border:none; background:transparent;
+            color: var(--tx-3); cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            font-size: 16px;
+        }
+        .panel-close:hover { background: var(--bg-3); color: var(--tx-1); }
+
+        .sg {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sg:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+
+        .sg-label {
+            font-size: 11px; font-weight: 600;
+            color: var(--tx-3);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 7px;
+        }
+
+        .sg-select {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-2);
+            color: var(--tx-1);
+            font: 500 12.5px 'Inter', sans-serif;
+            outline: none; cursor: pointer;
+        }
+        .sg-select:focus { border-color: var(--accent); }
+        .sg-select option { background: var(--bg-2); }
+
+        .sg-range-head {
+            display: flex; justify-content:space-between; align-items:center;
+            margin-bottom: 7px;
+        }
+        .sg-val {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px 9px;
+            font: 500 11.5px 'Inter', monospace;
+            color: var(--tx-1);
+        }
+        .sg-range {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--bg-3);
+            outline: none;
+        }
+        .sg-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px; height: 15px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 2px solid var(--bg-1);
+            box-shadow: 0 0 6px rgba(124,92,252,.35);
+        }
+
+        .toggle-row {
+            display: flex;
+            background: var(--bg-2);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 2px;
+        }
+        .tgl {
+            flex: 1;
+            padding: 6px 4px;
+            border: none; border-radius: 6px;
+            background: transparent;
+            color: var(--tx-3);
+            font: 500 11.5px 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .tgl.on {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(124,92,252,.3);
+        }
+
+        .sg-input {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-2);
+            color: var(--tx-1);
+            font: 400 12px 'Inter', sans-serif;
+            outline: none;
+        }
+        .sg-input:focus { border-color: var(--accent); }
+        .sg-input::placeholder { color: var(--bg-4); }
+        .sg-hint {
+            font-size: 10.5px; color: var(--tx-3);
+            margin-top: 5px; line-height: 1.4;
+        }
+
+        /* ─── TOAST ─── */
+        .toast {
+            position: fixed;
+            bottom: 80px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: all .25s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ─── PROGRESS BAR ─── */
+        .progress {
+            position: fixed; top:0; left:0;
+            height: 2px;
+            background: var(--accent-g);
+            z-index: 150;
+            transition: width .4s;
+            display: none;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 640px) {
+            .suggestions { grid-template-columns: 1fr; }
+            .panel { width: 100%; }
+            .overlay { padding: 10px; align-items:center; justify-content:center; }
+            .header { padding: 8px 12px; }
+            .input-area { padding: 8px 12px 12px; }
+            .app-title { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ─── HEADER ─── -->
+<header class="header">
+    <div class="header-left">
+        <div class="logo">✦</div>
+        <span class="app-title">ArtGen Studio</span>
+        <div class="status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Pronto</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="btn-h" onclick="newChat()">+ Novo</button>
+        <button class="btn-h icon" onclick="openPanel()" title="Configurações">⚙</button>
+    </div>
+</header>
+
+<!-- ─── CHAT ─── -->
+<main class="chat" id="chat">
+    <div class="welcome" id="welcome">
+        <div class="welcome-icon">✦</div>
+        <h2>ArtGen Studio</h2>
+        <p>Gere artes completas com texto e imagem em um prompt só, ou converse normalmente. IA sempre no máximo.</p>
+        <div class="suggestions">
+            <div class="sug-card" onclick="useSug('Crie um logo minimalista para uma cafeteria chamada Aurora Coffee, estilo clean e moderno')">
+                <div class="sug-emoji">🎨</div>
+                <div class="sug-text">Logo para cafeteria</div>
+            </div>
+            <div class="sug-card" onclick="useSug('Gere um banner para Instagram sobre promoção de verão com cores vibrantes')">
+                <div class="sug-emoji">📱</div>
+                <div class="sug-text">Banner para redes sociais</div>
+            </div>
+            <div class="sug-card" onclick="useSug('Me explique como funciona machine learning de forma simples e completa')">
+                <div class="sug-emoji">🧠</div>
+                <div class="sug-text">Explicar Machine Learning</div>
+            </div>
+            <div class="sug-card" onclick="useSug('Crie uma arte conceitual de uma cidade futurista cyberpunk com neon e chuva')">
+                <div class="sug-emoji">🌆</div>
+                <div class="sug-text">Arte cyberpunk</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ─── INPUT ─── -->
+<footer class="input-area">
+    <div class="input-row">
+        <textarea class="input-box" id="inp" rows="1"
+            placeholder="Peça uma arte ou converse normalmente..."
+            onkeydown="handleKey(event)"
+            oninput="autoH(this)"></textarea>
+        <button class="btn-send" id="btnSend" onclick="send()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+            </svg>
+        </button>
+    </div>
+</footer>
+
+<!-- ─── SETTINGS PANEL ─── -->
+<div class="overlay" id="overlay" onclick="closePanelOut(event)">
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Modelo</h3>
+            <button class="panel-close" onclick="closePanel()">✕</button>
+        </div>
+
+        <div class="sg">
+            <select class="sg-select" id="cfgModel">
+                <option value="claude-opus-4-6" selected>&#128081; claude-opus-4.6 (mais potente)</option>
+                <option value="claude-sonnet-4-6">claude-sonnet-4.6</option>
+                <option value="claude-haiku-4-5-20251001">claude-haiku-4.5</option>
+                <option value="claude-opus-4-20250514">claude-opus-4 (legado)</option>
+                <option value="claude-sonnet-4-20250514">claude-sonnet-4</option>
+                <option value="claude-3-5-haiku-20241022">claude-haiku-3.5</option>
+            </select>
+        </div>
+
+        <div class="sg">
+            <div class="sg-range-head">
+                <span class="sg-label" style="margin:0">Máx. de tokens</span>
+                <span class="sg-val" id="vMaxTk">128000</span>
+            </div>
+            <input type="range" class="sg-range" id="cfgMaxTk"
+                min="1000" max="128000" value="128000" step="1000"
+                oninput="rv('cfgMaxTk','vMaxTk')">
+        </div>
+
+        <div class="sg">
+            <div class="sg-label">Pensando</div>
+            <div class="toggle-row" id="thinkRow">
+                <button class="tgl" data-v="off" onclick="setThink(this)">Desativado</button>
+                <button class="tgl on" data-v="on" onclick="setThink(this)">Ativado</button>
+                <button class="tgl" data-v="adaptive" onclick="setThink(this)">Adaptativo</button>
+            </div>
+        </div>
+
+        <div class="sg">
+            <div class="sg-range-head">
+                <span class="sg-label" style="margin:0">Tokens de orçamento</span>
+                <span class="sg-val" id="vBudget">125810</span>
+            </div>
+            <input type="range" class="sg-range" id="cfgBudget"
+                min="1024" max="128000" value="125810" step="1000"
+                oninput="rv('cfgBudget','vBudget')">
+        </div>
+
+        <div class="sg">
+            <div class="sg-label">Esforço</div>
+            <select class="sg-select" id="cfgEffort">
+                <option value="low">Baixo</option>
+                <option value="medium">Médio</option>
+                <option value="max" selected>Máx.</option>
+            </select>
+        </div>
+
+        <div class="sg">
+            <div class="sg-label">🔑 API Key — Claude</div>
+            <input type="password" class="sg-input" id="cfgClaudeKey"
+                placeholder="sk-ant-api03-..." oninput="saveAll()">
+            <div class="sg-hint">Obrigatória. Obtida em console.anthropic.com</div>
+        </div>
+
+        <div class="sg">
+            <div class="sg-label">🖼️ API Key — Imagem</div>
+            <input type="password" class="sg-input" id="cfgImgKey"
+                placeholder="Chave da API de imagem..." oninput="saveAll()">
+        </div>
+
+        <div class="sg">
+            <div class="sg-label">Endpoint da API de Imagem</div>
+            <input type="text" class="sg-input" id="cfgImgUrl"
+                placeholder="https://api.nanobanana.pro/v1/generate" oninput="saveAll()">
+            <div class="sg-hint">URL da API que recebe { prompt, width, height } e retorna imagem.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════
+//  STATE
+// ═══════════════════════════════
+let msgs = [];
+let busy = false;
+
+const SYSTEM = `Você é o ArtGen AI — assistente criativo de capacidade máxima.
+
+REGRAS:
+- Responda SEMPRE com a máxima qualidade, profundidade e riqueza de detalhes.
+- Quando o usuário pedir arte, imagem, logo, banner, poster ou qualquer criação visual:
+  1. Analise o pedido e entenda a identidade visual desejada.
+  2. Escreva uma descrição criativa e detalhada em português para o usuário.
+  3. Gere um prompt otimizado em inglês para geração de imagem.
+  4. Responda EXATAMENTE neste formato JSON (e NADA mais):
+     {"description":"...texto criativo em PT-BR...","imagePrompt":"...detailed english prompt with style, colors, composition, lighting, quality tags..."}
+- Se NÃO for pedido de imagem, responda normalmente em texto rico, use markdown se útil.
+- Seja criativo, preciso e sempre impressione o usuário.`;
+
+const ART_KW = [
+    'crie','gere','faça','desenhe','cria','gera','faz','desenha',
+    'logo','banner','arte','imagem','ilustra','poster','cartaz',
+    'design','visual','foto','picture','image','create','generate',
+    'draw','icon','ícone','thumbnail','capa','wallpaper','render',
+    'mockup','concept','conceitual','pintura','painting','make me',
+    'splash','flyer','card','cartão','avatar','pfp','sticker'
+];
+
+function isArt(t) {
+    const l = t.toLowerCase();
+    return ART_KW.some(k => l.includes(k));
+}
+
+// ═══════════════════════════════
+//  CONFIG
+// ═══════════════════════════════
+function cfg() {
+    return {
+        model:     E('cfgModel').value,
+        maxTk:     +E('cfgMaxTk').value,
+        thinking:  document.querySelector('#thinkRow .tgl.on')?.dataset.v || 'on',
+        budget:    +E('cfgBudget').value,
+        effort:    E('cfgEffort').value,
+        claudeKey: E('cfgClaudeKey').value.trim(),
+        imgKey:    E('cfgImgKey').value.trim(),
+        imgUrl:    E('cfgImgUrl').value.trim()
+    };
+}
+
+function saveAll() {
+    const c = cfg();
+    localStorage.setItem('artgen_cfg', JSON.stringify(c));
+    refreshStatus();
+}
+
+function loadCfg() {
+    try {
+        const raw = localStorage.getItem("artgen_cfg");
+        if (raw && raw.indexOf("claude-opus-4-0520") !== -1) { localStorage.removeItem("artgen_cfg"); console.log("Limpou localStorage antigo com model ID buggado."); return refreshStatus(); }
+        const s = JSON.parse(raw);
+        if (!s) return;
+        if (s.model)     E('cfgModel').value   = s.model;
+        if (s.maxTk)   { E('cfgMaxTk').value   = s.maxTk; E('vMaxTk').textContent = s.maxTk; }
+        if (s.budget)  { E('cfgBudget').value   = s.budget; E('vBudget').textContent = s.budget; }
+        if (s.effort)    E('cfgEffort').value   = s.effort;
+        if (s.claudeKey) E('cfgClaudeKey').value = s.claudeKey;
+        if (s.imgKey)    E('cfgImgKey').value   = s.imgKey;
+        if (s.imgUrl)    E('cfgImgUrl').value   = s.imgUrl;
+        if (s.thinking) {
+            document.querySelectorAll('#thinkRow .tgl').forEach(b => {
+                b.classList.toggle('on', b.dataset.v === s.thinking);
+            });
+        }
+    } catch {}
+    refreshStatus();
+}
+
+function refreshStatus() {
+    const k = E('cfgClaudeKey').value.trim();
+    E('statusDot').classList.toggle('off', !k);
+    E('statusText').textContent = k ? 'Pronto' : 'Sem API Key';
+}
+
+// ═══════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════
+const E = id => document.getElementById(id);
+
+function rv(sId, vId) {
+    E(vId).textContent = E(sId).value;
+    saveAll();
+}
+
+function setThink(btn) {
+    document.querySelectorAll('#thinkRow .tgl').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    saveAll();
+}
+
+function openPanel()  { E('overlay').classList.add('on'); }
+function closePanel() { E('overlay').classList.remove('on'); }
+function closePanelOut(e) { if (e.target === e.currentTarget) closePanel(); }
+
+function autoH(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function toast(m) {
+    const t = E('toast');
+    t.textContent = m;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function progress(on, w) {
+    const p = E('progress');
+    p.style.display = on ? 'block' : 'none';
+    p.style.width = (w || 0) + '%';
+}
+
+function scrollEnd() {
+    const c = E('chat');
+    c.scrollTop = c.scrollHeight;
+}
+
+// ═══════════════════════════════
+//  MESSAGES
+// ═══════════════════════════════
+function addMsg(role, html, imgUrl) {
+    const w = E('welcome');
+    if (w) w.remove();
+
+    const isU = role === 'user';
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap';
+
+    let imgBlock = '';
+    if (imgUrl) {
+        imgBlock = `
+        <div class="art-box">
+            <div class="art-box-header">
+                <span class="art-label">🖼️ Arte Gerada</span>
+                <div class="art-actions">
+                    <button class="art-btn" onclick="window.open('${imgUrl}','_blank')">Abrir</button>
+                    <button class="art-btn" onclick="dlImg('${imgUrl}')">Baixar</button>
+                </div>
+            </div>
+            <img src="${imgUrl}" class="art-image"
+                 onclick="window.open('${imgUrl}','_blank')"
+                 alt="Arte gerada" loading="lazy">
+        </div>`;
+    }
+
+    wrap.innerHTML = `
+        <div class="msg-avatar ${isU ? 'user' : 'ai'}">${isU ? '👤' : '✦'}</div>
+        <div class="msg-body">
+            <div class="msg-name">${isU ? 'Você' : 'ArtGen AI'}</div>
+            <div class="msg-text">${html}${imgBlock}</div>
+        </div>`;
+
+    E('chat').appendChild(wrap);
+    scrollEnd();
+    return wrap;
+}
+
+function addTyping() {
+    const d = document.createElement('div');
+    d.className = 'msg-wrap';
+    d.id = 'typing';
+    d.innerHTML = `
+        <div class="msg-avatar ai">✦</div>
+        <div class="msg-body">
+            <div class="msg-name">ArtGen AI</div>
+            <div class="typing"><span></span><span></span><span></span></div>
+        </div>`;
+    E('chat').appendChild(d);
+    scrollEnd();
+}
+
+function rmTyping() {
+    const t = E('typing');
+    if (t) t.remove();
+}
+
+function addThinkingBlock(thinkText) {
+    if (!thinkText) return '';
+    const safe = esc(thinkText);
+    return `
+    <div class="thinking-box">
+        <div class="thinking-toggle" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('show')">
+            <span class="arrow">▸</span> Pensamento interno
+        </div>
+        <div class="thinking-content">${safe}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════
+//  FORMAT
+// ═══════════════════════════════
+function fmt(txt) {
+    let h = esc(txt);
+    h = h.replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    h = h.replace(/^### (.+)$/gm, '<h4 style="margin:10px 0 4px">$1</h4>');
+    h = h.replace(/^## (.+)$/gm, '<h3 style="margin:12px 0 4px">$1</h3>');
+    h = h.replace(/^# (.+)$/gm, '<h2 style="margin:14px 0 6px">$1</h2>');
+    h = h.replace(/^[-•] (.+)$/gm, '<li>$1</li>');
+    h = h.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+    h = h.replace(/\n{2,}/g, '</p><p>');
+    h = h.replace(/\n/g, '<br>');
+    h = '<p>' + h + '</p>';
+    return h;
+}
+
+function esc(t) {
+    const d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+}
+
+function dlImg(url) {
+    const a = document.createElement('a');
+    a.href = url; a.download = 'artgen_' + Date.now() + '.png';
+    a.target = '_blank';
+    document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ═══════════════════════════════
+//  API — CLAUDE
+// ═══════════════════════════════
+async function callClaude(messages, systemPrompt) {
+    const c = cfg();
+    if (!c.claudeKey) throw new Error('Configure sua API Key do Claude nas configurações.');
+
+    const body = {
+        model: c.model,
+        max_tokens: c.maxTk,
+        system: systemPrompt || SYSTEM,
+        messages: messages.map(m => ({ role: m.role, content: m.content }))
+    };
+
+    if (c.thinking === 'on' || c.thinking === 'adaptive') {
+        body.thinking = {
+            type: 'enabled',
+            budget_tokens: Math.min(c.budget, c.maxTk - 1024)
+        };
+    }
+
+    const headers = {
+        'Content-Type': 'application/json',
+        'x-api-key': c.claudeKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+    };
+
+    if (body.thinking) {
+        headers['anthropic-beta'] = 'interleaved-thinking-2025-05-14';
+    }
+
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body)
+    });
+
+    if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        throw new Error(e.error?.message || `Erro da API: ${r.status}`);
+    }
+
+    const data = await r.json();
+
+    let text = '';
+    let thinking = '';
+
+    for (const block of data.content) {
+        if (block.type === 'text') text += block.text;
+        if (block.type === 'thinking') thinking += block.thinking;
+    }
+
+    return { text, thinking };
+}
+
+// ═══════════════════════════════
+//  API — IMAGE
+// ═══════════════════════════════
+async function callImage(prompt) {
+    const c = cfg();
+    if (!c.imgUrl) throw new Error('Configure o endpoint da API de imagem.');
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (c.imgKey) headers['Authorization'] = `Bearer ${c.imgKey}`;
+
+    const r = await fetch(c.imgUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+            prompt,
+            width: 1024,
+            height: 1024,
+            num_outputs: 1,
+            model: 'nano-banana-pro'
+        })
+    });
+
+    if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        throw new Error(e.error?.message || `Erro da API de imagem: ${r.status}`);
+    }
+
+    const d = await r.json();
+
+    // Support common response formats
+    if (d.output?.[0])     return d.output[0];
+    if (d.images?.[0]?.url) return d.images[0].url;
+    if (d.images?.[0])     return d.images[0];
+    if (d.data?.[0]?.url)  return d.data[0].url;
+    if (d.data?.[0]?.b64_json) return 'data:image/png;base64,' + d.data[0].b64_json;
+    if (d.image_url)       return d.image_url;
+    if (d.image)           return d.image;
+    if (d.url)             return d.url;
+    if (typeof d === 'string' && d.startsWith('http')) return d;
+
+    throw new Error('Formato de resposta da API de imagem não reconhecido.');
+}
+
+// ═══════════════════════════════
+//  SEND
+// ═══════════════════════════════
+async function send() {
+    const inp = E('inp');
+    const txt = inp.value.trim();
+    if (!txt || busy) return;
+
+    const c = cfg();
+    if (!c.claudeKey) {
+        toast('⚠️ Configure sua API Key nas configurações');
+        openPanel();
+        return;
+    }
+
+    busy = true;
+    E('btnSend').disabled = true;
+    inp.value = '';
+    inp.style.height = 'auto';
+
+    addMsg('user', fmt(txt));
+    msgs.push({ role: 'user', content: txt });
+
+    addTyping();
+    progress(true, 40);
+
+    try {
+        const wantArt = isArt(txt) && c.imgUrl && c.imgKey;
+
+        if (wantArt) {
+            await handleArt(txt);
+        } else {
+            await handleChat();
+        }
+    } catch (err) {
+        rmTyping();
+        addMsg('ai', `<p style="color:var(--red)">❌ ${esc(err.message)}</p>`);
+    }
+
+    progress(false);
+    busy = false;
+    E('btnSend').disabled = false;
+    inp.focus();
+}
+
+async function handleChat() {
+    progress(true, 60);
+    const res = await callClaude(msgs);
+    rmTyping();
+
+    let html = '';
+    if (res.thinking) html += addThinkingBlock(res.thinking);
+    html += fmt(res.text);
+
+    msgs.push({ role: 'assistant', content: res.text });
+    addMsg('ai', html);
+    progress(true, 100);
+}
+
+async function handleArt(userText) {
+    progress(true, 30);
+
+    // Step 1: Claude creates description + image prompt
+    const artMsgs = [
+        ...msgs,
+        {
+            role: 'user',
+            content: `Analise este pedido e responda APENAS com JSON válido:
+{"description":"descrição criativa em PT-BR da arte","imagePrompt":"detailed english prompt for AI image gen with style, colors, lighting, composition, quality"}
+
+Pedido: ${userText}`
+        }
+    ];
+
+    const res = await callClaude(artMsgs);
+    progress(true, 55);
+
+    let description = res.text;
+    let imagePrompt = userText;
+
+    try {
+        const jsonMatch = res.text.match(/\{[\s\S]*?\}/);
+        if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed.description) description = parsed.description;
+            if (parsed.imagePrompt) imagePrompt = parsed.imagePrompt;
+        }
+    } catch {}
+
+    // Step 2: Generate image
+    let imgUrl = null;
+    rmTyping();
+
+    const msgEl = addMsg('ai', fmt(description));
+    const textDiv = msgEl.querySelector('.msg-text');
+
+    // Show image loading
+    const loadDiv = document.createElement('div');
+    loadDiv.className = 'art-box';
+    loadDiv.innerHTML = `
+        <div class="art-loading">
+            <div class="spinner"></div>
+            Gerando imagem...
+        </div>`;
+    textDiv.appendChild(loadDiv);
+    scrollEnd();
+
+    progress(true, 70);
+
+    try {
+        imgUrl = await callImage(imagePrompt);
+        progress(true, 95);
+
+        loadDiv.innerHTML = `
+            <div class="art-box-header">
+                <span class="art-label">🖼️ Arte Gerada</span>
+                <div class="art-actions">
+                    <button class="art-btn" onclick="window.open('${imgUrl}','_blank')">Abrir</button>
+                    <button class="art-btn" onclick="dlImg('${imgUrl}')">Baixar</button>
+                </div>
+            </div>
+            <img src="${imgUrl}" class="art-image"
+                 onclick="window.open('${imgUrl}','_blank')"
+                 alt="Arte gerada" loading="lazy">`;
+
+    } catch (imgErr) {
+        loadDiv.innerHTML = `
+            <div class="art-loading" style="color:var(--orange)">
+                ⚠️ Imagem não disponível: ${esc(imgErr.message)}<br>
+                <small style="color:var(--tx-3)">Prompt EN: ${esc(imagePrompt)}</small>
+            </div>`;
+    }
+
+    msgs.push({ role: 'assistant', content: description });
+    scrollEnd();
+    progress(true, 100);
+}
+
+// ═══════════════════════════════
+//  NEW CHAT / SUGGESTION
+// ═══════════════════════════════
+function newChat() {
+    msgs = [];
+    E('chat').innerHTML = `
+    <div class="welcome" id="welcome">
+        <div class="welcome-icon">✦</div>
+        <h2>ArtGen Studio</h2>
+        <p>Gere artes completas com texto e imagem em um prompt só, ou converse normalmente. IA sempre no máximo.</p>
+        <div class="suggestions">
+            <div class="sug-card" onclick="useSug('Crie um logo minimalista para uma cafeteria chamada Aurora Coffee')">
+                <div class="sug-emoji">🎨</div>
+                <div class="sug-text">Logo para cafeteria</div>
+            </div>
+            <div class="sug-card" onclick="useSug('Gere um banner para Instagram sobre promoção de verão')">
+                <div class="sug-emoji">📱</div>
+                <div class="sug-text">Banner para redes sociais</div>
+            </div>
+            <div class="sug-card" onclick="useSug('Me explique como funciona machine learning de forma simples')">
+                <div class="sug-emoji">🧠</div>
+                <div class="sug-text">Explicar Machine Learning</div>
+            </div>
+            <div class="sug-card" onclick="useSug('Crie uma arte conceitual de uma cidade futurista cyberpunk')">
+                <div class="sug-emoji">🌆</div>
+                <div class="sug-text">Arte cyberpunk</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function useSug(t) {
+    E('inp').value = t;
+    send();
+}
+
+// ═══════════════════════════════
+//  INIT
+// ═══════════════════════════════
+loadCfg();
+E('inp').focus();
+</script>
+</body>
+</html>
